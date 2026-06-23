@@ -107,6 +107,7 @@
 			<div class="section-row" class:complete>
 				<span class="sec-name">
 					{#if section.group}<span class="grp">{section.group}</span>{/if}
+					{#if section.iso2}<span class="fi fi-{section.iso2} flag" aria-hidden="true"></span>{/if}
 					{section.title}
 				</span>
 				<div class="mini-bar" aria-hidden="true">
@@ -290,6 +291,14 @@
 		border-radius: 4px;
 		background: rgba(159, 168, 218, 0.22);
 		color: var(--accent-strong);
+	}
+
+	.sec-name .flag.fi {
+		flex: 0 0 auto;
+		width: 1.15rem;
+		height: 0.82rem;
+		border-radius: 2px;
+		box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25);
 	}
 
 	.mini-bar {

@@ -22,6 +22,7 @@
 		"vite": "^8.0.16"
 	},
 	"dependencies": {
+		"flag-icons": "^7.5.0",
 		"qr-scanner": "^1.4.2",
 		"qrcode": "^1.5.4"
 	}

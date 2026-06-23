@@ -56,10 +56,12 @@ function build(): Catalog {
 	for (const team of TEAMS) {
 		const start = id;
 		for (let slot = 1; slot <= PER_TEAM; slot++) {
+			// Jugador por defecto: slot conocido, SIN nombre a propósito (no se
+			// tiene licencia). Es un dato completo, no provisional → 'confirmed'.
 			let type: StickerType = 'player';
 			let foil = false;
 			let name: string | undefined;
-			let confidence: CatalogEntry['confidence'] = 'placeholder';
+			let confidence: CatalogEntry['confidence'] = 'confirmed';
 
 			if (slot === SHIELD_SLOT) {
 				type = 'shield';
@@ -89,6 +91,7 @@ function build(): Catalog {
 			title: team.name,
 			group: team.group,
 			countryCode: team.code,
+			iso2: team.iso2,
 			order: order++,
 			startId: start,
 			endId: id - 1

@@ -38,6 +38,49 @@
 				return '';
 		}
 	}
+
+	// ─── Navegación por sección (saltar de equipo en equipo) ─────────────────────
+	// Sección actualmente visible (la resalta el scroll-spy y la refleja el selector).
+	let activeIdx = $state(0);
+
+	const anchorId = (key: string) => 'sec-' + key.replace(/[^a-zA-Z0-9]/g, '-');
+	const navLabel = (s: Section) => (s.group ? `${s.group} · ${s.title}` : s.title);
+
+	function scrollToIdx(i: number) {
+		const s = SECTIONS[i];
+		if (!s) return;
+		document.getElementById(anchorId(s.key))?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+	}
+	const goPrev = () => scrollToIdx(activeIdx - 1);
+	const goNext = () => scrollToIdx(activeIdx + 1);
+
+	// Scroll-spy: la sección activa es la última cuyo tope ya cruzó la línea justo
+	// debajo de la barra fija (= la que ocupa el tope del scroll). Recalcula en
+	// cada scroll, agrupado por requestAnimationFrame.
+	$effect(() => {
+		const root = document.querySelector('.work-scroll');
+		if (!root) return;
+		let raf = 0;
+		const recompute = () => {
+			raf = 0;
+			const line = root.getBoundingClientRect().top + 70; // ~bajo la barra (scroll-margin 4rem)
+			let idx = 0;
+			for (const el of root.querySelectorAll<HTMLElement>('.album-section')) {
+				if (el.getBoundingClientRect().top <= line) idx = Number(el.dataset.idx);
+				else break; // las secciones van en orden; la primera por debajo corta el barrido
+			}
+			activeIdx = idx;
+		};
+		const onScroll = () => {
+			if (!raf) raf = requestAnimationFrame(recompute);
+		};
+		root.addEventListener('scroll', onScroll, { passive: true });
+		recompute();
+		return () => {
+			root.removeEventListener('scroll', onScroll);
+			if (raf) cancelAnimationFrame(raf);
+		};
+	});
 </script>
 
 <section class="collector">
@@ -46,14 +89,53 @@
 		<p class="panel-sub">El álbum, sección por sección. Click para marcar · click derecho para quitar.</p>
 	</header>
 
-	{#each SECTIONS as section (section.key)}
+	<!-- Barra fija para saltar de equipo en equipo. -->
+	<nav class="jumpbar" aria-label="Saltar de sección">
+		<button
+			class="jump-btn"
+			onclick={goPrev}
+			disabled={activeIdx === 0}
+			aria-label="Sección anterior"
+			title="Sección anterior"
+		>
+			<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+				<path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+			</svg>
+		</button>
+
+		<label class="jump-select">
+			<span class="jump-label">Ir a:</span>
+			<select bind:value={activeIdx} onchange={() => scrollToIdx(activeIdx)} aria-label="Ir a una sección">
+				{#each SECTIONS as section, i (section.key)}
+					<option value={i}>{navLabel(section)}</option>
+				{/each}
+			</select>
+		</label>
+
+		<button
+			class="jump-btn"
+			onclick={goNext}
+			disabled={activeIdx === SECTIONS.length - 1}
+			aria-label="Sección siguiente"
+			title="Sección siguiente"
+		>
+			<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+				<path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+			</svg>
+		</button>
+	</nav>
+
+	{#each SECTIONS as section, i (section.key)}
 		{@const owned = ownedIn(section)}
 		{@const size = section.endId - section.startId + 1}
 		{@const complete = owned === size}
-		<div class="album-section">
+		<div class="album-section" id={anchorId(section.key)} data-idx={i}>
 			<div class="sec-head" class:complete>
 				{#if section.group}
 					<span class="grp-badge">Grupo {section.group}</span>
+				{/if}
+				{#if section.iso2}
+					<span class="fi fi-{section.iso2} flag" aria-hidden="true"></span>
 				{/if}
 				<span class="sec-title">{section.title}</span>
 				<span class="sec-progress" class:done={complete}>{owned}/{size}</span>
@@ -163,9 +245,96 @@
 		margin-bottom: 0.25rem;
 	}
 
+	/* ─── Barra fija de salto entre secciones ───────────────────────────────── */
+	.jumpbar {
+		position: sticky;
+		top: 0;
+		z-index: 5;
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		margin-bottom: 1.1rem;
+		padding: 0.5rem 0.6rem;
+		border-radius: 12px;
+		background: rgba(40, 53, 147, 0.72);
+		border: 1px solid var(--glass-border);
+		backdrop-filter: blur(10px) saturate(120%);
+		-webkit-backdrop-filter: blur(10px) saturate(120%);
+		box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+	}
+
+	.jump-btn {
+		flex: 0 0 auto;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 2.1rem;
+		height: 2.1rem;
+		padding: 0;
+		color: var(--text);
+		background: var(--glass-bg);
+		border: 1px solid var(--glass-border);
+		border-radius: 9px;
+		cursor: pointer;
+		transition:
+			background 0.18s ease,
+			border-color 0.18s ease;
+	}
+
+	.jump-btn:hover:not(:disabled) {
+		background: var(--glass-bg-strong);
+		border-color: var(--glass-border-strong);
+	}
+
+	.jump-btn:disabled {
+		opacity: 0.32;
+		cursor: not-allowed;
+	}
+
+	.jump-select {
+		flex: 1 1 auto;
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		min-width: 0;
+	}
+
+	.jump-label {
+		flex: 0 0 auto;
+		font-size: 0.85rem;
+		font-weight: 600;
+		color: var(--text-muted);
+	}
+
+	.jump-select select {
+		flex: 1 1 auto;
+		min-width: 0;
+		font: inherit;
+		font-size: 0.9rem;
+		font-weight: 600;
+		color: var(--text);
+		background: var(--glass-bg);
+		border: 1px solid var(--glass-border);
+		border-radius: 9px;
+		padding: 0.45rem 0.6rem;
+		cursor: pointer;
+	}
+
+	.jump-select select:focus {
+		outline: none;
+		border-color: var(--accent);
+	}
+
+	/* Las opciones nativas se ven mejor con fondo oscuro. */
+	.jump-select option {
+		background: var(--indigo-800);
+		color: var(--text);
+	}
+
 	/* ─── Sección de álbum ──────────────────────────────────────────────────── */
 	.album-section {
 		margin-bottom: 1.4rem;
+		scroll-margin-top: 4rem;
 	}
 
 	.sec-head {
@@ -187,6 +356,15 @@
 		border-radius: 6px;
 		background: rgba(159, 168, 218, 0.22);
 		color: var(--accent-strong);
+	}
+
+	/* Banderita del país (flag-icons). */
+	.flag.fi {
+		flex: 0 0 auto;
+		width: 1.5rem;
+		height: 1.05rem;
+		border-radius: 2px;
+		box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25);
 	}
 
 	.sec-title {

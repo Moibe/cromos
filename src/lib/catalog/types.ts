@@ -29,6 +29,7 @@ export interface Section {
 	title: string; // "México", "Apertura", "FIFA World Cup History"
 	group?: string; // 'A'..'L' (solo equipos)
 	countryCode?: string; // 'MEX','RSA',... (solo equipos)
+	iso2?: string; // código de bandera flag-icons (solo equipos; ej. 'mx','gb-eng')
 	order: number; // orden de aparición en el álbum
 	startId: number; // primer id (inclusive)
 	endId: number; // último id (inclusive)
@@ -40,7 +41,7 @@ export interface CatalogEntry {
 	sectionKey: string; // → Section.key
 	type: StickerType;
 	foil: boolean;
-	name?: string; // nombre de jugador / título del especial (opcional)
+	name?: string; // etiqueta: escudo/plantilla/especial. Los jugadores NO llevan nombre (sin licencia).
 	teamSlot?: number; // posición dentro del equipo (1..20), si aplica
 	confidence: Confidence;
 }
