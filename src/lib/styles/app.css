@@ -1,0 +1,188 @@
+/*
+ * Sistema de diseño de Cromos. Paleta índigo (deriva del tema Material de la app
+ * móvil: ColorScheme.fromSeed(seedColor: Colors.indigo)). Define tokens + clases
+ * utilitarias que comparten todas las pestañas para mantener coherencia visual.
+ */
+
+:root {
+	/* Índigo (Material) */
+	--indigo-900: #1a237e;
+	--indigo-800: #283593;
+	--indigo-700: #303f9f;
+	--indigo-500: #3f51b5;
+	--indigo-400: #5c6bc0;
+	--indigo-300: #7986cb;
+	--indigo-200: #9fa8da;
+	--indigo-100: #c5cae9;
+
+	/* Acento legible sobre el gradiente oscuro */
+	--accent: #9fa8da;
+	--accent-strong: #c5cae9;
+
+	/* Repetidas (naranja, igual que el móvil) */
+	--orange: #ffa726;
+
+	/* Texto */
+	--text: rgba(255, 255, 255, 0.95);
+	--text-muted: rgba(255, 255, 255, 0.62);
+	--text-faint: rgba(255, 255, 255, 0.4);
+
+	/* Superficies de vidrio */
+	--glass-bg: rgba(255, 255, 255, 0.06);
+	--glass-bg-strong: rgba(255, 255, 255, 0.1);
+	--glass-border: rgba(255, 255, 255, 0.16);
+	--glass-border-strong: rgba(255, 255, 255, 0.28);
+
+	--topnav-height: 64px;
+	--radius: 14px;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+	height: 100%;
+}
+
+body {
+	min-height: 100vh;
+	background: linear-gradient(135deg, #3f51b5 0%, #1a237e 100%);
+	background-attachment: fixed;
+	color: var(--text);
+	font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+* {
+	box-sizing: border-box;
+}
+
+/* ─── Tipografía de panel ──────────────────────────────────────────────────── */
+
+.panel-heading {
+	font-size: 1.35rem;
+	font-weight: 700;
+	margin: 0;
+	text-shadow: 0 0 14px rgba(255, 255, 255, 0.18);
+}
+
+.panel-sub {
+	color: var(--text-muted);
+	font-size: 0.92rem;
+	margin: 0.25rem 0 0;
+}
+
+.muted {
+	color: var(--text-muted);
+}
+
+.faint {
+	color: var(--text-faint);
+}
+
+/* ─── Tarjeta de vidrio ────────────────────────────────────────────────────── */
+
+.glass-card {
+	background: var(--glass-bg);
+	border: 1px solid var(--glass-border);
+	border-radius: var(--radius);
+	box-shadow:
+		inset 0 1px 0 rgba(255, 255, 255, 0.08),
+		0 4px 16px rgba(0, 0, 0, 0.14);
+}
+
+/* ─── Botones ──────────────────────────────────────────────────────────────── */
+
+.btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.5rem;
+	padding: 0.7rem 1.1rem;
+	font: inherit;
+	font-size: 0.95rem;
+	font-weight: 600;
+	color: var(--text);
+	border-radius: 10px;
+	border: 1px solid var(--glass-border);
+	background: var(--glass-bg);
+	cursor: pointer;
+	transition:
+		background 0.18s ease,
+		border-color 0.18s ease,
+		transform 0.05s ease;
+}
+
+.btn:hover {
+	background: var(--glass-bg-strong);
+	border-color: var(--glass-border-strong);
+}
+
+.btn:active {
+	transform: translateY(1px);
+}
+
+.btn:disabled {
+	opacity: 0.4;
+	cursor: not-allowed;
+}
+
+.btn--filled {
+	background: var(--indigo-400);
+	border-color: var(--indigo-300);
+	color: #fff;
+}
+
+.btn--filled:hover {
+	background: var(--indigo-300);
+	border-color: var(--indigo-200);
+}
+
+.btn--block {
+	width: 100%;
+}
+
+/* ─── Píldoras / badges ─────────────────────────────────────────────────────── */
+
+.pill {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 1.5rem;
+	height: 1.5rem;
+	padding: 0 0.45rem;
+	border-radius: 999px;
+	font-size: 0.78rem;
+	font-weight: 700;
+	background: var(--glass-bg-strong);
+	color: var(--text);
+}
+
+.pill--orange {
+	background: var(--orange);
+	color: #3a2600;
+}
+
+.pill--accent {
+	background: rgba(159, 168, 218, 0.22);
+	color: var(--accent-strong);
+}
+
+/* ─── Encabezado de sección con icono ───────────────────────────────────────── */
+
+.section-header {
+	display: flex;
+	align-items: center;
+	gap: 0.6rem;
+}
+
+.section-header .title {
+	font-size: 1.05rem;
+	font-weight: 600;
+}
+
+/* ─── Scrollbar discreto dentro de paneles ──────────────────────────────────── */
+
+.thin-scroll {
+	scrollbar-width: thin;
+	scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+}
